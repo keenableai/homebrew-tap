@@ -1,25 +1,25 @@
 class KeenableCli < Formula
   desc "Keenable CLI — authenticate, manage API keys, configure MCP, and search the web"
   homepage "https://keenable.ai"
-  version "0.6.1"
+  version "0.7.1"
   if OS.mac?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.6.1/keenable-cli-aarch64-apple-darwin.tar.gz"
-      sha256 "183801346cd154b27c5bcf44dc8f28eb81c167969362d58e9956407a1d7740cd"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-aarch64-apple-darwin.tar.gz"
+      sha256 "45cb349a87f5604a92fabd340060c93a76b5a53488087ea50844532ab813224f"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.6.1/keenable-cli-x86_64-apple-darwin.tar.gz"
-      sha256 "1c19fb082043175b02510f0174842c90febf2984bd7797d629e31375292cbf94"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-x86_64-apple-darwin.tar.gz"
+      sha256 "9e4fcddc1a4998d9f5109f70b0b4e66b7eba7ef877b4baa3800efab2d1fd9dcd"
     end
   end
   if OS.linux?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.6.1/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "26f82cbca5b7ef5ade74b6a45bf6c009e311c944d3379d10c1eca294937b9f6f"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "f1f416cb6e349a32d4f4757ad17b0a4622d79fe9ee43c48457632c02294e13e9"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.6.1/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "ff2d835bfb48cbef22a02ad93f41822fde80c7075655f94feeacffb838d26255"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "4a461bfa4b321588fe99f43e0ab5a995c4e159152af7c5bce8e99c657038fdd1"
     end
   end
 
