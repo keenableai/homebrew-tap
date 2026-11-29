@@ -1,27 +1,28 @@
 class KeenableCli < Formula
-  desc "Keenable CLI — authenticate, manage API keys, configure MCP, and search the web"
+  desc "Keenable CLI: web search, page fetch and monitors for AI agents, from your terminal or over MCP"
   homepage "https://keenable.ai"
-  version "0.7.1"
+  version "0.7.2"
   if OS.mac?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-aarch64-apple-darwin.tar.gz"
-      sha256 "45cb349a87f5604a92fabd340060c93a76b5a53488087ea50844532ab813224f"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.2/keenable-cli-aarch64-apple-darwin.tar.gz"
+      sha256 "fe65dbc26cf324a4d0c8e1fbb8c8809b017d8be1c3823b075869433968d6e14b"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-x86_64-apple-darwin.tar.gz"
-      sha256 "9e4fcddc1a4998d9f5109f70b0b4e66b7eba7ef877b4baa3800efab2d1fd9dcd"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.2/keenable-cli-x86_64-apple-darwin.tar.gz"
+      sha256 "74275dea8de748f51c4bf239e06d16482c45e9c827ae9aa2610c583aa4cc5ac0"
     end
   end
   if OS.linux?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "f1f416cb6e349a32d4f4757ad17b0a4622d79fe9ee43c48457632c02294e13e9"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.2/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "19b7721e5e23f91278fba7c2795deb709921aff81bcd25b100cee85b984bc9e3"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.1/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "4a461bfa4b321588fe99f43e0ab5a995c4e159152af7c5bce8e99c657038fdd1"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.7.2/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "1ef50e0414ceb31e8f25dc1572135caf28e33f776cdcfdc18dd9a3f0b99baab0"
     end
   end
+  license "MIT"
 
   BINARY_ALIASES = {
     "aarch64-apple-darwin":               {},
