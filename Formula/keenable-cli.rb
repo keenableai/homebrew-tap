@@ -1,25 +1,25 @@
 class KeenableCli < Formula
   desc "Keenable CLI: web search, page fetch and monitors for AI agents, from your terminal or over MCP"
   homepage "https://keenable.ai"
-  version "0.9.0"
+  version "0.12.0"
   if OS.mac?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.9.0/keenable-cli-aarch64-apple-darwin.tar.gz"
-      sha256 "6235459a9502f17bcf1ef24ef0e43a74a603832ceb0e8572aa6023517cbc7f05"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.12.0/keenable-cli-aarch64-apple-darwin.tar.gz"
+      sha256 "8e0e79ebf0f9d079fe1bb591a5fa2d7e59c45441376b6ffa3529a598f3d20ec9"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.9.0/keenable-cli-x86_64-apple-darwin.tar.gz"
-      sha256 "31843849c5b2ea13e2ab49a81d8e57b5d966341cb85da66faebe67b687b9e813"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.12.0/keenable-cli-x86_64-apple-darwin.tar.gz"
+      sha256 "a7405f09ec0250f3c36113192079123ce3063b9a6aae4aa2818c10e19ef49116"
     end
   end
   if OS.linux?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.9.0/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "c71bc3463238b108c1cadcc7a52233344a29fa50062b7fd7a3efaaf945cbee13"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.12.0/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "9891539c473431432e5141db60d9ab8dc56718c8933adb5d2f4dbdf6e28635de"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.9.0/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "ff0a13ae76ff19284210751c39b018266e635e7511e164cc2f19482058538548"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.12.0/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "a2be647301af5c6c75b59d4c16c9f1a6be99782fe1bc6c8cc5d699fdee67dab3"
     end
   end
   license "MIT"
