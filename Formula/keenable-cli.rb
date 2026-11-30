@@ -1,5 +1,5 @@
 class KeenableCli < Formula
-  desc "Keenable CLI: web search, page fetch and monitors for AI agents, from your terminal or over MCP"
+  desc "Keenable CLII: web search, page fetch and monitors for AI agents, from your terminal or over MCP"
   homepage "https://keenable.ai"
   version "0.12.0"
   if OS.mac?
