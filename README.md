@@ -177,10 +177,11 @@ upstream caused it: check that it was meant. Then wait for the checks.
 The generated formulae have no `test do` block, so `brew test` has nothing
 to run. `scripts/smoke-test.sh` is that test.
 
-Style and audit skip three checks that only the generator can fix:
+Style and audit skip the checks that only the generator can fix:
 no `test do` block, a `desc` that is too long and starts with the product name
-(it comes from the crate's description in `Cargo.toml`), and dist's single-use
-helper methods. The list, with the reason for each, is `DIST_COPS` in
+(it comes from the crate's description in `Cargo.toml`), dist's single-use
+helper methods, and a `version` line the URL already implies. The list, with
+the reason for each, is `DIST_COPS` and `DIST_AUDITS` in
 [`scripts/check.sh`](scripts/check.sh). Every other offense fails CI.
 
 The weekly `formula` run catches problems no PR would show: a release asset

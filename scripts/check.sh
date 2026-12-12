@@ -68,8 +68,11 @@ step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 #   FormulaAudit/Test         dist writes no `test do`; scripts/smoke-test.sh stands in
 #   FormulaAudit/Desc         `desc` comes from the crate's description in Cargo.toml
 #   Homebrew/SingleUseMethod  dist's helper methods (target_triple, install_binary_aliases!)
+# and one audit (not a cop):
+#   version                   dist writes `version "X"` although the URL carries it
 # Every other style or audit problem fails the check.
 DIST_COPS="FormulaAudit/Test,FormulaAudit/Desc,Homebrew/SingleUseMethod"
+DIST_AUDITS="version"
 
 # Homebrew 6+ only loads formulae from non-official taps that are trusted.
 # Trust just the formulae under test, not the whole tap.
@@ -87,7 +90,7 @@ brew style --except-cops "$DIST_COPS" "$ROOT"/Formula/*.rb
 
 for name in "${formulae[@]}"; do
   step "brew audit: $name"
-  brew audit --except-cops "$DIST_COPS" "$TAP/$name"
+  brew audit --except-cops "$DIST_COPS" --except "$DIST_AUDITS" "$TAP/$name"
 done
 
 for name in "${formulae[@]}"; do
