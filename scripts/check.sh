@@ -10,7 +10,7 @@
 # $(brew --repo keenableai/tap), not from wherever you cloned this repo. So
 # that what you test is what you are editing, this script insists that the tap
 # IS this checkout; `--link` makes it so with a symlink (which is also what
-# CI's setup-homebrew does). Undo with: brew untap keenableai/tap && brew tap keenableai/tap
+# CI's .github/actions/setup-tap does). Undo with: brew untap keenableai/tap && brew tap keenableai/tap
 
 set -euo pipefail
 

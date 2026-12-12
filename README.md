@@ -218,5 +218,6 @@ scripts/check.sh            run all formula checks locally
 scripts/smoke-test.sh       post-install test, used by CI and check.sh
 scripts/gitleaks-selftest.sh  regression test for .gitleaks.toml
 .github/workflows/          formula checks and secret scanning
+.github/actions/            shared steps: Homebrew + this tap, gitleaks install
 .gitleaks.toml              shared secret-scanning policy
 ```

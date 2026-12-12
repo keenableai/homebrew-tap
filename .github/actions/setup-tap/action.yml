@@ -1,0 +1,47 @@
+name: Set up Homebrew with this tap
+description: >
+  Put Homebrew on PATH and tap THIS checkout as keenableai/tap, so `brew`
+  reads the formulae under review rather than those on main. Run after
+  actions/checkout. Used instead of Homebrew/actions/setup-homebrew: a workflow
+  using it ended in startup_failure here, most likely because the
+  organization's Actions policy does not allow that third-party action.
+
+outputs:
+  repository-path:
+    description: The checkout, which is now Homebrew's keenableai/tap.
+    value: ${{ steps.tap.outputs.repository-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find or install Homebrew
+      shell: bash
+      run: |
+        set -euo pipefail
+        # GitHub's macOS and Ubuntu x64 images ship Homebrew; on Linux it is
+        # not on PATH. Install it only where an image has none.
+        for b in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+          if [ -x "$b" ]; then brew="$b"; break; fi
+        done
+        if [ -z "${brew:-}" ]; then
+          echo "No Homebrew on this image; installing it."
+          NONINTERACTIVE=1 /bin/bash -c "$(curl --proto '=https' --tlsv1.2 -fsSL \
+            https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+          brew=/home/linuxbrew/.linuxbrew/bin/brew
+        fi
+        dirname "$brew" >> "$GITHUB_PATH"
+        "$brew" --version
+
+    - id: tap
+      name: Tap this checkout as keenableai/tap
+      shell: bash
+      run: |
+        set -euo pipefail
+        tap="$(brew --repo)/Library/Taps/keenableai/homebrew-tap"
+        rm -rf "$tap"
+        mkdir -p "$(dirname "$tap")"
+        ln -s "$GITHUB_WORKSPACE" "$tap"
+        # Homebrew reads the tap with git; the checkout belongs to the runner.
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        echo "repository-path=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
+        brew tap-info keenableai/tap

@@ -21,6 +21,7 @@ on:
       - 'Formula/**'
       - 'scripts/check.sh'
       - 'scripts/smoke-test.sh'
+      - '.github/actions/setup-tap/**'
       - '.github/workflows/formula.yml'
   push:
     branches: [main]
@@ -28,6 +29,7 @@ on:
       - 'Formula/**'
       - 'scripts/check.sh'
       - 'scripts/smoke-test.sh'
+      - '.github/actions/setup-tap/**'
       - '.github/workflows/formula.yml'
   schedule:
     # Weekly, to notice when a release asset disappears or a new Homebrew
@@ -54,11 +56,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # setup-homebrew checks this repository out and taps it as keenableai/tap
-      # (it recognises the homebrew-* name), so `brew` sees the PR's formulae.
-      # Homebrew/actions publishes no release tags, so pin a commit.
+      - uses: actions/checkout@v4
+      # Taps this checkout as keenableai/tap, so `brew` sees the PR's formulae.
       - id: brew
-        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # main, 2026-12
+        uses: ./.github/actions/setup-tap
 
       - name: brew style
         run: brew style keenableai/tap
@@ -90,8 +91,9 @@ jobs:
           - { name: Linux x86_64, os: ubuntu-24.04 }
           - { name: Linux arm64,  os: ubuntu-24.04-arm }
     steps:
+      - uses: actions/checkout@v4
       - id: brew
-        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # main, 2026-12
+        uses: ./.github/actions/setup-tap
 
       - name: Install, smoke-test, uninstall
         working-directory: ${{ steps.brew.outputs.repository-path }}

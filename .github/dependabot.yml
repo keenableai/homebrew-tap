@@ -1,9 +1,8 @@
 version: 2
 updates:
-  # Keeps the pinned action versions in .github/ current (setup-homebrew is
-  # pinned to a commit, since Homebrew/actions publishes no release tags).
+  # Keeps the action versions in .github/workflows and .github/actions current.
   - package-ecosystem: github-actions
-    directory: /
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: monthly
     groups:
