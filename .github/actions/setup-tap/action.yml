@@ -1,0 +1,52 @@
+name: Set up Homebrew with this tap
+description: >
+  Put Homebrew on PATH and tap THIS checkout as keenableai/tap, so `brew`
+  reads the formulae under review rather than those on main. Run after
+  actions/checkout. Used instead of Homebrew/actions/setup-homebrew: a workflow
+  using it ended in startup_failure here, most likely because the
+  organization's Actions policy does not allow that third-party action.
+
+outputs:
+  repository-path:
+    description: The checkout, which is now Homebrew's keenableai/tap.
+    value: ${{ steps.tap.outputs.repository-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find Homebrew
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Every GitHub-hosted image in the matrix (macOS arm64/x86_64, Ubuntu
+        # x86_64/arm64) ships Homebrew; on Linux it is not on PATH. There is
+        # deliberately no install fallback: that would run an unpinned script
+        # from the network before any check.
+        for b in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+          if [ -x "$b" ]; then brew="$b"; break; fi
+        done
+        if [ -z "${brew:-}" ]; then
+          echo "::error::No Homebrew on this runner image. Use a GitHub-hosted image that ships it."
+          exit 1
+        fi
+        dirname "$brew" >> "$GITHUB_PATH"
+        "$brew" --version
+
+    - id: tap
+      name: Tap this checkout as keenableai/tap
+      shell: bash
+      run: |
+        set -euo pipefail
+        tap="$(brew --repo)/Library/Taps/keenableai/homebrew-tap"
+        rm -rf "$tap"
+        mkdir -p "$(dirname "$tap")"
+        ln -s "$GITHUB_WORKSPACE" "$tap"
+        # Homebrew reads the tap with git; the checkout belongs to the runner.
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        # Homebrew 6+ refuses to load non-official taps until trusted. This
+        # is the code under review on a throwaway runner, so trust all of it.
+        if brew trust --help >/dev/null 2>&1; then
+          brew trust keenableai/tap
+        fi
+        echo "repository-path=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
+        brew tap-info keenableai/tap
