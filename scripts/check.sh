@@ -10,7 +10,8 @@
 # $(brew --repo keenableai/tap), not from wherever you cloned this repo. So
 # that what you test is what you are editing, this script insists that the tap
 # IS this checkout; `--link` makes it so with a symlink (which is also what
-# CI's .github/actions/setup-tap does). Undo with: brew untap keenableai/tap && brew tap keenableai/tap
+# CI's .github/actions/setup-tap does). If the tap was a real clone, --link
+# moves it aside (never deletes it) and prints the command that puts it back.
 
 set -euo pipefail
 
@@ -37,8 +38,16 @@ current="$(cd "$tap_dir" 2>/dev/null && pwd -P || true)"
 if [ "$current" != "$ROOT" ]; then
   if [ "$LINK" -eq 1 ]; then
     echo "==> Linking $TAP to $ROOT"
-    if [ -e "$tap_dir" ] || [ -L "$tap_dir" ]; then
-      brew untap "$TAP" >/dev/null 2>&1 || rm -f "$tap_dir"
+    if [ -L "$tap_dir" ]; then
+      # An earlier --link (or another clone's): only the link goes.
+      rm "$tap_dir"
+    elif [ -e "$tap_dir" ]; then
+      # A real clone may hold unpushed commits or untracked files, so it is
+      # moved, not untapped: `brew untap` would delete it.
+      backup="$tap_dir.backup-$(date +%Y%m%d-%H%M%S)"
+      mv "$tap_dir" "$backup"
+      echo "    Moved the existing tap to $backup"
+      echo "    To put it back: rm \"$tap_dir\" && mv \"$backup\" \"$tap_dir\""
     fi
     mkdir -p "$(dirname "$tap_dir")"
     ln -s "$ROOT" "$tap_dir"
@@ -56,6 +65,7 @@ fi
 
 formulae=()
 for f in "$ROOT"/Formula/*.rb; do
+  [ -f "$f" ] || continue # an unmatched glob stays literal
   formulae+=("$(basename "$f" .rb)")
 done
 [ "${#formulae[@]}" -gt 0 ] || { echo "no formulae in $ROOT/Formula" >&2; exit 2; }
@@ -95,9 +105,10 @@ done
 
 for name in "${formulae[@]}"; do
   step "Checksums of every platform's archive: $name"
-  # Downloads the archive for every OS/CPU the formula lists and verifies each
-  # sha256, so a bad checksum for a machine you don't own still fails here.
-  brew fetch --force --os all --arch all "$TAP/$name"
+  # Not `brew fetch --os all --arch all`: dist selects URLs with `OS.mac?` and
+  # `Hardware::CPU.arm?`, which read the real host, so every simulated
+  # platform would fetch this machine's archive again.
+  "$ROOT/scripts/verify-checksums.sh" "$ROOT/Formula/$name.rb"
 done
 
 if [ "$QUICK" -eq 1 ]; then

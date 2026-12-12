@@ -47,10 +47,13 @@ fi
 # It runs, and is the version the formula says. A mismatch means a release
 # asset was uploaded under the wrong tag, or the formula points at stale URLs.
 if got="$("$exe" --version 2>&1)"; then
-  if grep -qF "$want" <<<"$got"; then
+  # The first version-shaped token, compared exactly: a substring match would
+  # accept 0.13.10 or 0.13.1-rc.1 for 0.13.1.
+  reported="$(grep -oE '[0-9]+(\.[0-9]+)+([-+][0-9A-Za-z.-]+)?' <<<"$got" | head -n 1 || true)"
+  if [ "$reported" = "$want" ]; then
     pass "--version reports $want ($got)"
   else
-    fail "--version printed '$got', expected it to contain $want"
+    fail "--version printed '$got' (version '${reported:-none}'), expected exactly $want"
   fi
 else
   fail "--version exited non-zero: $got"
