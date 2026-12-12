@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # Keeps the pinned action versions in .github/ current (setup-homebrew is
+  # pinned to a commit, since Homebrew/actions publishes no release tags).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
