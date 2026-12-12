@@ -44,7 +44,11 @@ if [ "$current" != "$ROOT" ]; then
     elif [ -e "$tap_dir" ]; then
       # A real clone may hold unpushed commits or untracked files, so it is
       # moved, not untapped: `brew untap` would delete it.
-      backup="$tap_dir.backup-$(date +%Y%m%d-%H%M%S)"
+      # Outside Library/Taps: Homebrew treats every directory there as a tap,
+      # so a backup inside it would be listed, loaded and updated as one.
+      backup_root="${XDG_STATE_HOME:-$HOME/.local/state}/keenableai-homebrew-tap"
+      backup="$backup_root/backup-$(date +%Y%m%d-%H%M%S)"
+      mkdir -p "$backup_root"
       mv "$tap_dir" "$backup"
       echo "    Moved the existing tap to $backup"
       echo "    To put it back: rm \"$tap_dir\" && mv \"$backup\" \"$tap_dir\""
@@ -102,6 +106,9 @@ for name in "${formulae[@]}"; do
   step "brew audit: $name"
   brew audit --except-cops "$DIST_COPS" --except "$DIST_AUDITS" "$TAP/$name"
 done
+
+step "Self-test of the checksum verifier"
+"$ROOT/scripts/test-verify-checksums.sh"
 
 for name in "${formulae[@]}"; do
   step "Checksums of every platform's archive: $name"

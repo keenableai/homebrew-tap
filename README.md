@@ -27,14 +27,14 @@ brew trust --formula keenableai/tap/keenable-cli
 brew install keenable-cli
 ```
 
-In a `Brewfile` (`brew bundle`), use the full name:
+In a `Brewfile` (`brew bundle`), use the full name and declare the trust, so
+a fresh machine needs no interactive setup:
 
 ```ruby
-brew "keenableai/tap/keenable-cli"
+brew "keenableai/tap/keenable-cli", trusted: true
 ```
 
-See [Homebrew's Brewfile docs](https://docs.brew.sh/Brew-Bundle-and-Brewfile#trusted)
-for how trust is recorded there.
+See [Homebrew's Brewfile docs](https://docs.brew.sh/Brew-Bundle-and-Brewfile#trusted).
 
 Then try it. Search and fetch work without an account:
 
@@ -180,7 +180,7 @@ upstream caused it: check that it was meant. Then wait for the checks.
 
 | Workflow | Runs on | What it checks |
 |---|---|---|
-| [`formula`](.github/workflows/formula.yml) | PRs and pushes touching `Formula/` or `scripts/`, weekly, manual | `brew style` and `brew audit` on the formulae; [`scripts/verify-checksums.sh`](scripts/verify-checksums.sh) downloads **every** archive each formula lists (all OS/CPU combinations, from one runner) and checks its sha256; then on macOS arm64, macOS x86_64, Linux x86_64 and Linux arm64 runs `brew install` and [`scripts/smoke-test.sh`](scripts/smoke-test.sh) (version matches the formula, `--help` works, completions generate, man pages are present) |
+| [`formula`](.github/workflows/formula.yml) | PRs and pushes touching `Formula/` or `scripts/`, weekly, manual | `brew style` and `brew audit` on the formulae; [`scripts/verify-checksums.sh`](scripts/verify-checksums.sh) downloads **every** archive each formula lists (all OS/CPU combinations, from one runner) and checks its sha256; then on macOS arm64, macOS x86_64, Linux x86_64 and Linux arm64 runs `brew install` and [`scripts/smoke-test.sh`](scripts/smoke-test.sh) (on `PATH`, exact version, `--help`, plus each formula's declared completions and man pages) |
 | [`secret-scan`](.github/workflows/secret-scan.yml) | PRs and pushes to `main`, weekly | [gitleaks](https://github.com/gitleaks/gitleaks) on the new commits (blocking) and full history (weekly report), with the shared Keenable policy in [`.gitleaks.toml`](.gitleaks.toml) |
 
 The generated formulae have no `test do` block, so `brew test` has nothing
@@ -208,8 +208,9 @@ git clone https://github.com/keenableai/homebrew-tap && cd homebrew-tap
 Homebrew reads formulae from its own copy of the tap
 (`$(brew --repo keenableai/tap)`), not from your clone. `--link` replaces that
 copy with a symlink to your clone, so the checks test the files you are
-editing. If the tap was a real clone, `--link` moves it aside rather than deleting it,
-so unpushed work in it survives, and prints the command that puts it back.
+editing. If the tap was a real clone, `--link` moves it to
+`~/.local/state/keenableai-homebrew-tap/backup-<time>` rather than deleting
+it, so unpushed work in it survives, and prints the command that puts it back.
 The script also trusts each formula it tests (`brew trust --formula`), since
 Homebrew 6+ won't load them otherwise. To go back to a normal tap from a link:
 
@@ -265,8 +266,11 @@ A project publishes here the way keenable-cli does; copy its setup:
 After the first release has added the formula:
 
 - add a row to the table at the top of this README;
-- if the binary's name differs from the formula's, add it to the `case` at the
-  top of [`scripts/smoke-test.sh`](scripts/smoke-test.sh).
+- in the same PR, add the formula to the `case` at the top of
+  [`scripts/smoke-test.sh`](scripts/smoke-test.sh): its binary name, and the
+  completions and man pages its archive ships (leave them empty if it has
+  none). Without an entry it gets only the common checks: on `PATH`, exact
+  version, `--help`.
 
 CI and `scripts/check.sh` pick up every file in `Formula/` on their own.
 
@@ -277,6 +281,7 @@ Formula/                    generated formulae, one per project (do not hand-edi
 scripts/check.sh            run all formula checks locally
 scripts/smoke-test.sh       post-install test, used by CI and check.sh
 scripts/verify-checksums.sh   download every archive a formula lists, check each sha256
+scripts/test-verify-checksums.sh  offline test: layouts the verifier can't read must fail
 scripts/gitleaks-selftest.sh  regression test for .gitleaks.toml
 .github/workflows/          formula checks and secret scanning
 .github/actions/            shared steps: Homebrew + this tap, gitleaks install

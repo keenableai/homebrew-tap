@@ -14,20 +14,20 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Find or install Homebrew
+    - name: Find Homebrew
       shell: bash
       run: |
         set -euo pipefail
-        # GitHub's macOS and Ubuntu x64 images ship Homebrew; on Linux it is
-        # not on PATH. Install it only where an image has none.
+        # Every GitHub-hosted image in the matrix (macOS arm64/x86_64, Ubuntu
+        # x86_64/arm64) ships Homebrew; on Linux it is not on PATH. There is
+        # deliberately no install fallback: that would run an unpinned script
+        # from the network before any check.
         for b in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
           if [ -x "$b" ]; then brew="$b"; break; fi
         done
         if [ -z "${brew:-}" ]; then
-          echo "No Homebrew on this image; installing it."
-          NONINTERACTIVE=1 /bin/bash -c "$(curl --proto '=https' --tlsv1.2 -fsSL \
-            https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-          brew=/home/linuxbrew/.linuxbrew/bin/brew
+          echo "::error::No Homebrew on this runner image. Use a GitHub-hosted image that ships it."
+          exit 1
         fi
         dirname "$brew" >> "$GITHUB_PATH"
         "$brew" --version

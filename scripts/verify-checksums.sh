@@ -8,9 +8,11 @@
 # cannot do that for dist's formulae: they choose the URL with `OS.mac?` and
 # `Hardware::CPU.arm?`, which read the real host, not the simulated platform.
 #
-# Each `url` must have its `sha256` on the next non-blank line (dist's layout),
-# so a checksum can never be matched to another platform's archive and no URL
-# goes unchecked.
+# Each `url "..."` must have its `sha256 "..."` on the next non-blank line
+# (dist's layout), so a checksum can never be matched to another platform's
+# archive. Any url or sha256 line in another form fails the check instead of
+# being skipped, so no archive goes unchecked. Tested by
+# scripts/test-verify-checksums.sh.
 
 set -euo pipefail
 
@@ -27,16 +29,24 @@ fi
 pairs="$(awk '
   /^[[:space:]]*$/ { next }
   {
-    if (match($0, /^[[:space:]]*url "[^"]+"/)) {
+    if (match($0, /^[[:space:]]*url "[^"]+"[[:space:]]*$/)) {
       if (url != "") print "UNPAIRED " url
       url = $0; sub(/^[[:space:]]*url "/, "", url); sub(/".*/, "", url)
       next
     }
-    if (match($0, /^[[:space:]]*sha256 "[0-9a-f]+"/)) {
+    if (match($0, /^[[:space:]]*sha256 "[0-9a-f]+"[[:space:]]*$/)) {
       sum = $0; sub(/^[[:space:]]*sha256 "/, "", sum); sub(/".*/, "", sum)
       if (length(sum) != 64) print "UNPAIRED sha256 " sum " (not 64 hex digits)"
       else if (url == "") print "UNPAIRED sha256 " sum
       else print url " " sum
+      url = ""
+      next
+    }
+    # Any other url/sha256 declaration (url(...), single quotes, a mirror,
+    # an inline comment) is a layout this parser does not read. Fail rather
+    # than skip it, or that archive would go unchecked.
+    if (match($0, /^[[:space:]]*(url|sha256)([[:space:](]|$)/)) {
+      print "UNPAIRED unsupported layout: " $0
       url = ""
       next
     }
