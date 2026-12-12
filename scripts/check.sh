@@ -62,11 +62,33 @@ done
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
-step "brew style $TAP"
-brew style "$TAP"
+# Offenses in the code `dist` generates. They cannot be fixed in this
+# repository (the next release would regenerate them), so they are skipped
+# here and listed as upstream follow-ups in README.md:
+#   FormulaAudit/Test         dist writes no `test do`; scripts/smoke-test.sh stands in
+#   FormulaAudit/Desc         `desc` comes from the crate's description in Cargo.toml
+#   Homebrew/SingleUseMethod  dist's helper methods (target_triple, install_binary_aliases!)
+# Every other style or audit problem fails the check.
+DIST_COPS="FormulaAudit/Test,FormulaAudit/Desc,Homebrew/SingleUseMethod"
 
-step "brew audit --tap $TAP"
-brew audit --tap "$TAP"
+# Homebrew 6+ only loads formulae from non-official taps that are trusted.
+# Trust just the formulae under test, not the whole tap.
+if brew trust --help >/dev/null 2>&1; then
+  for name in "${formulae[@]}"; do
+    brew trust --formula "$TAP/$name" >/dev/null
+  done
+fi
+
+# Style the formulae only: pointed at the whole tap, `brew style` also
+# reformats shell scripts to Homebrew's own conventions, including
+# scripts/gitleaks-selftest.sh, which must stay a verbatim copy of the shared one.
+step "brew style (formulae)"
+brew style --except-cops "$DIST_COPS" "$ROOT"/Formula/*.rb
+
+for name in "${formulae[@]}"; do
+  step "brew audit: $name"
+  brew audit --except-cops "$DIST_COPS" "$TAP/$name"
+done
 
 for name in "${formulae[@]}"; do
   step "Checksums of every platform's archive: $name"

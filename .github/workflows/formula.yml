@@ -7,8 +7,9 @@ name: formula
 # to check those PRs, so a bad checksum, a missing asset or a broken binary
 # would only surface as a failed `brew install` on someone's machine.
 #
-#   lint     — `brew style`, `brew audit`, and the sha256 of EVERY platform's
-#              archive (macOS/Linux × arm64/x86_64), from one Linux runner.
+#   lint     — scripts/check.sh --quick: `brew style`, `brew audit`, and the
+#              sha256 of EVERY platform's archive (macOS/Linux × arm64/x86_64),
+#              from one Linux runner.
 #   install  — `brew install` on each platform we ship, then
 #              scripts/smoke-test.sh (version, --help, completions, man pages).
 #
@@ -61,22 +62,10 @@ jobs:
       - id: brew
         uses: ./.github/actions/setup-tap
 
-      - name: brew style
-        run: brew style keenableai/tap
-
-      - name: brew audit
-        run: brew audit --tap keenableai/tap
-
-      - name: Verify every platform's archive and checksum
-        working-directory: ${{ steps.brew.outputs.repository-path }}
-        run: |
-          set -euo pipefail
-          for f in Formula/*.rb; do
-            name="$(basename "$f" .rb)"
-            echo "::group::$name"
-            brew fetch --force --os all --arch all "keenableai/tap/$name"
-            echo "::endgroup::"
-          done
+      # The same checks maintainers run locally: style, audit, and every
+      # platform's checksum (see scripts/check.sh for what is skipped and why).
+      - name: Style, audit, checksums
+        run: ./scripts/check.sh --quick
 
   install:
     name: Install (${{ matrix.name }})

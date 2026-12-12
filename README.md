@@ -15,13 +15,26 @@
 brew install keenableai/tap/keenable-cli
 ```
 
-This taps the repository and installs the formula in one step. If you prefer
-to tap first:
+This taps the repository and installs the formula in one step. Naming the
+formula in full also tells Homebrew to trust it: since
+[Homebrew 6](https://docs.brew.sh/Tap-Trust), formulae from non-official taps
+load only once trusted. To tap first and use the short name, trust the formula
+yourself:
 
 ```bash
 brew tap keenableai/tap
+brew trust --formula keenableai/tap/keenable-cli
 brew install keenable-cli
 ```
+
+In a `Brewfile` (`brew bundle`), use the full name:
+
+```ruby
+brew "keenableai/tap/keenable-cli"
+```
+
+See [Homebrew's Brewfile docs](https://docs.brew.sh/Brew-Bundle-and-Brewfile#trusted)
+for how trust is recorded there.
 
 Then try it. Search and fetch work without an account:
 
@@ -97,6 +110,14 @@ old version after a release: your local copy of the tap is stale.
 brew update
 ```
 
+**`The following taps are not trusted: keenableai/tap`** (Homebrew 6 and
+later): you used the short name `keenable-cli`, or ran a command that loads the
+whole tap. Install by the full name, or trust the formula once:
+
+```bash
+brew trust --formula keenableai/tap/keenable-cli
+```
+
 **`keenable` runs a different version than Homebrew installed.** You probably
 also have a copy from the shell installer (in `~/.cargo/bin`), and it comes
 first on your `PATH`:
@@ -150,11 +171,17 @@ upstream caused it: check that it was meant. Then wait for the checks.
 
 | Workflow | Runs on | What it checks |
 |---|---|---|
-| [`formula`](.github/workflows/formula.yml) | PRs and pushes touching `Formula/` or `scripts/`, weekly, manual | `brew style`; `brew audit`; downloads the archive for **every** OS/CPU in each formula and verifies its checksum; then on macOS arm64, macOS x86_64, Linux x86_64 and Linux arm64 runs `brew install` and [`scripts/smoke-test.sh`](scripts/smoke-test.sh) (version matches the formula, `--help` works, completions generate, man pages are present) |
+| [`formula`](.github/workflows/formula.yml) | PRs and pushes touching `Formula/` or `scripts/`, weekly, manual | `brew style` and `brew audit` on the formulae; downloads the archive for **every** OS/CPU in each formula and verifies its checksum; then on macOS arm64, macOS x86_64, Linux x86_64 and Linux arm64 runs `brew install` and [`scripts/smoke-test.sh`](scripts/smoke-test.sh) (version matches the formula, `--help` works, completions generate, man pages are present) |
 | [`secret-scan`](.github/workflows/secret-scan.yml) | PRs and pushes to `main`, weekly | [gitleaks](https://github.com/gitleaks/gitleaks) on the new commits (blocking) and full history (weekly report), with the shared Keenable policy in [`.gitleaks.toml`](.gitleaks.toml) |
 
 The generated formulae have no `test do` block, so `brew test` has nothing
 to run. `scripts/smoke-test.sh` is that test.
+
+Style and audit skip three checks that only the generator can fix:
+no `test do` block, a `desc` that is too long and starts with the product name
+(it comes from the crate's description in `Cargo.toml`), and dist's single-use
+helper methods. The list, with the reason for each, is `DIST_COPS` in
+[`scripts/check.sh`](scripts/check.sh). Every other offense fails CI.
 
 The weekly `formula` run catches problems no PR would show: a release asset
 deleted on GitHub, or a new Homebrew release that rejects the formula.
@@ -171,7 +198,8 @@ git clone https://github.com/keenableai/homebrew-tap && cd homebrew-tap
 Homebrew reads formulae from its own copy of the tap
 (`$(brew --repo keenableai/tap)`), not from your clone. `--link` replaces that
 copy with a symlink to your clone, so the checks test the files you are
-editing. To go back to the normal tap:
+editing. The script also trusts each formula it tests
+(`brew trust --formula`), since Homebrew 6+ won't load them otherwise. To go back to the normal tap:
 
 ```bash
 brew untap keenableai/tap && brew tap keenableai/tap

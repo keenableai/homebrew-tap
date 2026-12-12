@@ -43,5 +43,10 @@ runs:
         ln -s "$GITHUB_WORKSPACE" "$tap"
         # Homebrew reads the tap with git; the checkout belongs to the runner.
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        # Homebrew 6+ refuses to load non-official taps until trusted. This
+        # is the code under review on a throwaway runner, so trust all of it.
+        if brew trust --help >/dev/null 2>&1; then
+          brew trust keenableai/tap
+        fi
         echo "repository-path=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
         brew tap-info keenableai/tap
