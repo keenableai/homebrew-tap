@@ -22,6 +22,7 @@ on:
       - 'Formula/**'
       - 'scripts/check.sh'
       - 'scripts/smoke-test.sh'
+      - 'scripts/verify-checksums.sh'
       - '.github/actions/setup-tap/**'
       - '.github/workflows/formula.yml'
   push:
@@ -30,6 +31,7 @@ on:
       - 'Formula/**'
       - 'scripts/check.sh'
       - 'scripts/smoke-test.sh'
+      - 'scripts/verify-checksums.sh'
       - '.github/actions/setup-tap/**'
       - '.github/workflows/formula.yml'
   schedule:
