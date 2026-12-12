@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 #
-# Offline regression test for scripts/verify-checksums.sh: every formula
-# layout it cannot fully read must fail BEFORE anything is downloaded, so a
-# platform's archive can never be skipped silently.
+# Offline regression test for scripts/verify-checksums.sh.
 #
 #     ./scripts/test-verify-checksums.sh
+#
+# Every formula layout the verifier cannot fully read must fail with a layout
+# error BEFORE anything is downloaded, so no platform's archive can be skipped
+# silently. A stub `curl`, first on PATH, records each call and serves known
+# bytes, so the test needs no network and can tell "rejected the layout" from
+# "downloaded and then failed". A valid fixture is the positive control.
 
 set -uo pipefail
 
@@ -12,46 +16,104 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-SUM="$(printf '%064d' 0)"
-U="https://example.invalid/a.tar.gz"
+# --- stub curl: logs its URL argument, writes fixed bytes to -o <file> -------
+mkdir -p "$TMP/bin"
+cat >"$TMP/bin/curl" <<'STUB'
+#!/usr/bin/env bash
+out=""
+url=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    https://*|http://*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+printf '%s\n' "$url" >>"$CURL_LOG"
+printf 'fixture archive bytes\n' >"$out"
+STUB
+chmod +x "$TMP/bin/curl"
+export CURL_LOG="$TMP/curl.log"
+
+if command -v sha256sum >/dev/null; then
+  GOOD="$(printf 'fixture archive bytes\n' | sha256sum | cut -d' ' -f1)"
+else
+  GOOD="$(printf 'fixture archive bytes\n' | shasum -a 256 | cut -d' ' -f1)"
+fi
+BAD="$(printf '%064d' 0)"
+U1="https://example.invalid/a.tar.gz"
+U2="https://example.invalid/b.tar.gz"
 failed=0
 
-# must_reject <name> <formula body>: the script must exit non-zero, and must
-# not reach the download step (example.invalid never resolves, so a download
-# attempt would print "download failed").
+# run <name> <body>: runs the verifier on <body> with the stub curl; sets
+# $status, $out and $calls (number of downloads attempted).
+run() {
+  printf '%s\n' "$2" >"$TMP/$1.rb"
+  : >"$CURL_LOG"
+  out="$(PATH="$TMP/bin:$PATH" "$ROOT/scripts/verify-checksums.sh" "$TMP/$1.rb" 2>&1)"
+  status=$?
+  calls="$(wc -l <"$CURL_LOG" | tr -d ' ')"
+}
+ok() { printf '  \033[32mok\033[0m    %s\n' "$*"; }
+bad() {
+  printf '  \033[31mFAIL\033[0m  %s\n' "$*"
+  failed=1
+}
+
+# must_reject <name> <body>: a layout error, and not a single download.
 must_reject() {
-  local name="$1" body="$2" out
-  printf '%s\n' "$body" >"$TMP/$name.rb"
-  if out="$("$ROOT/scripts/verify-checksums.sh" "$TMP/$name.rb" 2>&1)"; then
-    printf '  \033[31mFAIL\033[0m  %s: accepted\n' "$name"
-    failed=1
-  elif grep -q 'download failed' <<<"$out"; then
-    printf '  \033[31mFAIL\033[0m  %s: tried to download before rejecting\n' "$name"
-    failed=1
+  run "$1" "$2"
+  if [ "$status" -eq 0 ]; then
+    bad "$1: accepted"
+  elif [ "$calls" -ne 0 ]; then
+    bad "$1: downloaded $calls archive(s) before failing"
+  elif ! grep -qE 'every url needs|no url/sha256 pairs' <<<"$out"; then
+    bad "$1: failed, but not with a layout error: $out"
   else
-    printf '  \033[32mok\033[0m    %s rejected\n' "$name"
+    ok "$1 rejected before any download"
   fi
 }
 
-must_reject mixed-parens-url "  url \"$U\"
-  sha256 \"$SUM\"
-  url(\"$U\")
-  sha256(\"$SUM\")"
-must_reject single-quoted "  url \"$U\"
-  sha256 \"$SUM\"
-  url '$U'
-  sha256 '$SUM'"
-must_reject split-pair "  url \"$U\"
+# --- positive controls --------------------------------------------------------
+run valid "  url \"$U1\"
+  sha256 \"$GOOD\"
+
+  url \"$U2\"
+  sha256 \"$GOOD\""
+if [ "$status" -eq 0 ] && [ "$calls" -eq 2 ]; then
+  ok "valid layout: both archives downloaded and verified"
+else
+  bad "valid layout: exit $status after $calls download(s): $out"
+fi
+
+run mismatch "  url \"$U1\"
+  sha256 \"$BAD\""
+if [ "$status" -ne 0 ] && [ "$calls" -eq 1 ] && grep -q 'actual' <<<"$out"; then
+  ok "wrong checksum: downloaded, then failed on the digest"
+else
+  bad "wrong checksum: exit $status after $calls download(s): $out"
+fi
+
+# --- layouts that must be rejected up front -----------------------------------
+must_reject mixed-parens-url "  url \"$U1\"
+  sha256 \"$GOOD\"
+  url(\"$U2\")
+  sha256(\"$GOOD\")"
+must_reject single-quoted "  url \"$U1\"
+  sha256 \"$GOOD\"
+  url '$U2'
+  sha256 '$GOOD'"
+must_reject split-pair "  url \"$U1\"
   # a comment in between
-  sha256 \"$SUM\""
-must_reject url-without-sha "  url \"$U\"
-  sha256 \"$SUM\"
-  url \"$U\""
-must_reject sha-without-url "  sha256 \"$SUM\""
-must_reject short-sha "  url \"$U\"
+  sha256 \"$GOOD\""
+must_reject url-without-sha "  url \"$U1\"
+  sha256 \"$GOOD\"
+  url \"$U2\""
+must_reject sha-without-url "  sha256 \"$GOOD\""
+must_reject short-sha "  url \"$U1\"
   sha256 \"abc123\""
-must_reject url-with-trailing-option "  url \"$U\", using: :nounzip
-  sha256 \"$SUM\""
+must_reject url-with-trailing-option "  url \"$U1\", using: :nounzip
+  sha256 \"$GOOD\""
 must_reject no-pairs "class Foo < Formula
 end"
 
