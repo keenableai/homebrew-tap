@@ -1,25 +1,25 @@
 class KeenableCli < Formula
   desc "Keenable CLI: web search, page fetch and monitors for AI agents, from your terminal or over MCP"
   homepage "https://keenable.ai"
-  version "0.13.1"
+  version "0.14.0"
   if OS.mac?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.13.1/keenable-cli-aarch64-apple-darwin.tar.gz"
-      sha256 "1b2b5ea1d42d5d87e076324f1c9075337531ff97a08a6c7914055bf306cb9505"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.14.0/keenable-cli-aarch64-apple-darwin.tar.gz"
+      sha256 "b5b9b343de014b36afe46a104183103bde92e6d9b1cd3fbdf894cee361fd255d"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.13.1/keenable-cli-x86_64-apple-darwin.tar.gz"
-      sha256 "42aee4c45b1e830bf3963f5cedf4afe43dd7436ec16de2f33d89191c7fdabe32"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.14.0/keenable-cli-x86_64-apple-darwin.tar.gz"
+      sha256 "dad75bb9b382a2fac31b17ef0310a71883e280a9c3d2eda4167ec2885a8e661e"
     end
   end
   if OS.linux?
     if Hardware::CPU.arm?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.13.1/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "3f3c0500eaf985828d92b512adb387a5a2bf70603f342f78a0b15d5dfa3bee3d"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.14.0/keenable-cli-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "d6fc74f93487173e6003961fb9d6b4db4534e3af10231bfa8a1f483388b910cb"
     end
     if Hardware::CPU.intel?
-      url "https://github.com/keenableai/keenable-cli/releases/download/v0.13.1/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "2ebd25ce6250ca6f912e248ab0491e90fd4231a0c5a3c30eb0eb62748517b3bc"
+      url "https://github.com/keenableai/keenable-cli/releases/download/v0.14.0/keenable-cli-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "9d01d57b28e8994a021fc255a87bb273c2464a38abc121614c120e9fc2c142a9"
     end
   end
   license "MIT"
