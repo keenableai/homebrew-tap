@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Taps this checkout as keenableai/tap, so `brew` sees the PR's formulae.
       - id: brew
         uses: ./.github/actions/setup-tap
@@ -84,7 +84,7 @@ jobs:
           - { name: Linux x86_64, os: ubuntu-24.04 }
           - { name: Linux arm64,  os: ubuntu-24.04-arm }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: brew
         uses: ./.github/actions/setup-tap
 
